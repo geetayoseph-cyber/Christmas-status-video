@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Christmas AI Status Maker</title>
+<meta name="claude:search" content="A mobile-first Christian Christmas status maker. Make a vertical 9:16 photo or video greeting with your name, Bible verse, frames, snowfall and lights, add your own music, write original Christmas song lyrics with AI, then download or share to WhatsApp. Like a festive video card editor.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--gold:#f6c453;--card:#00000040}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;background:#4a0a18;background:radial-gradient(circle at 50% 0,#8b1229,#2a0610 75%) fixed;color:#fff6e0;min-height:100vh}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:30px;line-height:1.1;margin:10px 0;color:var(--gold);text-align:center;letter-spacing:.5px;text-shadow:0 0 18px #f6c45388}
+h2{margin:6px 0 10px;color:var(--gold);font-size:20px}h3{margin:14px 0 6px;font-size:15px;color:var(--gold)}
+.sub{text-align:center;opacity:.92;margin:0 0 18px;font-size:15px;line-height:1.5}
+.hero{text-align:center;font-size:54px;letter-spacing:6px;margin-top:6px}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;font-size:17px;font-weight:700;color:#3b0a12;background:linear-gradient(#ffe08a,#e9a92c);margin:10px 0;cursor:pointer}
+.btn.g{background:linear-gradient(#2f9a5d,#146b3b);color:#fff}.btn.r{background:linear-gradient(#e0364d,#a30f26);color:#fff}
+.btn.s{background:#ffffff1f;color:#fff6e0;border:1px solid #ffffff44}.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.card{background:var(--card);border:1px solid #f6c45355;border-radius:16px;padding:12px;margin:12px 0}
+label{display:block;font-size:13px;margin:10px 0 4px;opacity:.9}
+input[type=text],textarea,select{width:100%;padding:11px;border-radius:10px;border:1px solid #f6c45366;background:#1d050bcc;color:#fff6e0;font-size:16px;font-family:inherit}
+textarea{min-height:90px}input[type=range]{width:100%}
+.chk{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:14px}.chk label{margin:0;display:flex;gap:6px;align-items:center}
+.top{display:flex;align-items:center;gap:8px}.top button{width:auto;margin:0;padding:9px 14px;font-size:14px}
+canvas.pv{display:block;margin:8px auto;width:min(100%,300px);aspect-ratio:9/16;border-radius:14px;border:2px solid var(--gold);background:#000}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tpl{background:var(--card);border:1px solid #f6c45355;border-radius:12px;padding:6px;text-align:center;font-size:13px;cursor:pointer;color:inherit}
+.tpl canvas{width:100%;aspect-ratio:9/16;border-radius:8px}
+.note{font-size:13px;line-height:1.5;background:#f6c45322;border:1px solid #f6c45366;border-radius:10px;padding:10px;margin:10px 0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#111e;color:#fff;padding:10px 16px;border-radius:20px;z-index:9;font-size:14px;max-width:90%;display:none;text-align:center}
+#prog{position:fixed;inset:0;background:#000d;z-index:8;display:none;align-items:center;justify-content:center;flex-direction:column;padding:30px;text-align:center}
+.bar{width:100%;max-width:320px;height:14px;background:#fff3;border-radius:8px;overflow:hidden;margin:14px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f9a5d,var(--gold))}
+video.res,.cr video{width:min(100%,300px);display:block;margin:8px auto;border-radius:12px;background:#000}
+.cr{display:block}.cr p{white-space:pre-wrap;font-size:14px;max-height:120px;overflow:auto;margin:6px 0}[hidden]{display:none!important}
+</style></head><body>
+<canvas id="snow"></canvas>
+<main>
+<section id="v-home">
+ <div class="hero">🎄✝️🎄</div>
+ <h1>CREATE YOUR CHRISTMAS STATUS</h1>
+ <p class="sub">अपनी फोटो, वीडियो, नाम और AI Christian Music के साथ बनाएं अपना Christmas Status</p>
+ <button class="btn" data-go="photo">📷 Create Photo Status</button>
+ <button class="btn g" data-go="video">🎬 Create Video Status</button>
+ <button class="btn r" data-go="music">🎵 Generate AI Christian Music</button>
+ <button class="btn s" data-go="creations">📁 My Created Videos</button>
+ <button class="btn g" data-go="cards">💌 Festival Cards (Easter, Good Friday, New Year…)</button>
+ <button class="btn s" data-go="templates">⭐ Christmas Templates</button>
+ <p class="sub" style="font-size:13px">Created videos are made on your phone. Nothing is uploaded to a server.</p>
+</section>
+
+<section id="v-templates" hidden>
+ <div class="top"><button class="btn s" data-go="home">← Home</button><h2>Templates</h2></div>
+ <div class="grid" id="tplGrid"></div>
+</section>
+
+<section id="v-cards" hidden>
+ <div class="top"><button class="btn s" data-go="home">← Home</button><h2>Festival Cards</h2></div>
+ <p class="sub" style="margin-bottom:8px">Pick a festival. Then add your photo, name and message, and save or share your card.</p>
+ <div class="grid" id="cardGrid"></div>
+</section>
+
+<section id="v-edit" hidden>
+ <div class="top"><button class="btn s" data-go="home">← Home</button><h2 id="edTitle">Photo Status</h2></div>
+ <canvas class="pv" id="pv" width="378" height="672"></canvas>
+ <div class="card">
+  <h3>Your photo</h3>
+  <div class="row"><button class="btn s" id="bUp">🖼 Upload photo</button><button class="btn s" id="bCam">📸 Take photo</button></div>
+  <input id="fUp" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+  <input id="fCam" type="file" accept="image/*" capture="user" hidden>
+  <div id="vidBox" hidden>
+   <h3>Your video</h3>
+   <button class="btn s" id="bVid">🎞 Upload video from gallery</button>
+   <input id="fVid" type="file" accept="video/*" hidden>
+   <label>Trim start: <b id="tsL">0</b>s</label><input type="range" id="ts" min="0" max="1" step="0.1" value="0">
+   <label>Trim end: <b id="teL">0</b>s (max 60s)</label><input type="range" id="te" min="0" max="1" step="0.1" value="1">
+   <label>Crop zoom</label><input type="range" id="zm" min="1" max="3" step="0.05" value="1">
+   <label>Crop position (left–right)</label><input type="range" id="px" min="0" max="1" step="0.01" value="0.5">
+   <div class="note">The original sound of your video is not kept. Add music below instead.</div>
+  </div>
+ </div>
+ <div class="card">
+  <h3>Text</h3>
+  <label>Heading</label><input type="text" id="iT" maxlength="40">
+  <label>Your name</label><input type="text" id="iN" maxlength="30" placeholder="Your name">
+  <label>Christmas greeting</label><input type="text" id="iG" maxlength="60">
+  <label>Bible verse</label><select id="sV"></select>
+  <textarea id="iV" maxlength="200" placeholder="Or type your own verse"></textarea>
+  <h3>Look</h3>
+  <div class="row"><div><label>Frame</label><select id="sF"></select></div><div><label>Background</label><select id="sB"></select></div></div>
+  <div class="chk"><label><input type="checkbox" id="cS" checked>Snowfall</label><label><input type="checkbox" id="cL" checked>Lights</label><label><input type="checkbox" id="cG" checked>Glow</label></div>
+ </div>
+ <div class="card">
+  <h3>Music</h3>
+  <button class="btn s" id="bMus">🎶 Upload my own music</button><input id="fMus" type="file" accept="audio/*" hidden>
+  <div id="musBox" hidden>
+   <p id="musN" style="font-size:14px"></p>
+   <label>Volume</label><input type="range" id="mv" min="0" max="1" step="0.05" value="0.8">
+   <label>Music start time: <b id="msL">0</b>s</label><input type="range" id="ms" min="0" max="1" step="0.5" value="0">
+   <div class="row"><button class="btn s" id="bPrevM">▶ Preview with video</button><button class="btn s" id="bRmM">Remove music</button></div>
+  </div>
+  <button class="btn s" data-go="music">✨ Write song lyrics with AI</button>
+ </div>
+ <button class="btn r" id="bRender">🎬 Create Video</button>
+ <button class="btn s" id="bPng">⬇ Save as picture (PNG)</button>
+ <button class="btn g" id="bPngSh">💬 Share picture card</button>
+</section>
+
+<section id="v-music" hidden>
+ <div class="top"><button class="btn s" data-go="home">← Home</button><h2>AI Christian Lyrics</h2></div>
+ <div class="note">AI writes the lyrics here. Audio with singing is not connected yet, because it needs a music-generation service and a server. To add a song to your video, upload your own music file in the video editor.</div>
+ <div class="card">
+  <div class="row"><div><label>Language</label><select id="mL"></select></div><div><label>Voice you have in mind</label><select id="mVo"></select></div></div>
+  <label>Song category</label><select id="mC"></select>
+  <label>Music style</label><select id="mS"></select>
+  <label>Song title</label><input type="text" id="mT" maxlength="60" placeholder="e.g. Born for Us">
+  <label>Topic or message</label><input type="text" id="mTopic" maxlength="120" placeholder="e.g. Jesus brings hope to our home">
+  <label>Length</label><select id="mD"><option value="30">About 30 seconds</option><option value="60" selected>About 1 minute</option><option value="120">About 2 minutes</option></select>
+  <label>Your own lyrics (optional, AI will polish them)</label><textarea id="mOwn"></textarea>
+  <button class="btn r" id="bLyr">✨ Generate Lyrics</button>
+ </div>
+ <div class="card" id="lyrOut" hidden>
+  <h3>Your lyrics</h3><textarea id="lyr" style="min-height:260px"></textarea>
+  <div class="row"><button class="btn s" id="bLyrAgain">🔁 Regenerate</button><button class="btn s" id="bLyrCopy">Copy</button></div>
+  <button class="btn" id="bLyrSave">💾 Save to My Creations</button>
+ </div>
+</section>
+
+<section id="v-result" hidden>
+ <h2>🎉 Your video is ready</h2>
+ <video class="res" id="resV" controls playsinline></video>
+ <button class="btn g" id="rPlay">▶ Play Video</button>
+ <button class="btn" id="rDl">⬇ Download</button>
+ <button class="btn g" id="rWa">💬 Share on WhatsApp</button>
+ <button class="btn s" id="rSh">↗ Share Video</button>
+ <button class="btn r" id="rNew">➕ Create New Video</button>
+</section>
+
+<section id="v-creations" hidden>
+ <div class="top"><button class="btn s" data-go="home">← Home</button><h2>My Creations</h2></div>
+ <div id="crList"></div>
+ <button class="btn" data-go="video">➕ Create another video</button>
+</section>
+</main>
+<div id="prog"><h2 id="pT">Rendering…</h2><div class="bar"><i id="pB"></i></div><p id="pM" style="font-size:14px">Keep this screen open until it finishes.</p></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',3500)}
+const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const BG=[['#8b0f24','#c0182f','#3a0610'],['#0b4a2e','#12794a','#06241a'],['#07123a','#14307a','#050a22'],['#7a4a07','#e0a82e','#4a2a04'],['#4a6a95','#cfe3f5','#2d4a70'],['#2a1245','#8a2f5f','#e08a3c'],['#3b2a6b','#f08a5d','#ffe08a'],['#2a1245','#5b2a86','#1a0b2e'],['#0a0a12','#3a1a22','#6b1020']];
+const BGN=['Red & Gold','Evergreen','Starry Night','Golden Glow','Silver Snow','Nativity Dusk','Easter Dawn','Lent Purple','Good Friday Dark'];
+const FRN=['Golden Border','Candy Cane','Holly Berries','Glowing Lights','Ornate Stars'];
+const VS=['For unto you is born this day in the city of David a Saviour, which is Christ the Lord. — Luke 2:11','For God so loved the world, that he gave his only begotten Son. — John 3:16','Glory to God in the highest, and on earth peace, good will toward men. — Luke 2:14','For unto us a child is born, unto us a son is given. — Isaiah 9:6','They shall call his name Emmanuel, which being interpreted is, God with us. — Matthew 1:23'];
+const T=[
+['Merry Christmas 2026','Wishing you joy and peace',0,0,0],['Jesus Christ Is Born','Glory to God in the highest',0,2,4],['Christmas Blessings','May God bless you and your family',1,1,2],
+['Golden Christmas Wishes','Happy Christmas to you',2,3,0],['Christmas Snowfall','Peace on earth',2,4,1],['Christmas Worship','Come, let us adore Him',3,5,4],
+['Happy Christmas Family','To my dear family',1,0,3],['Christmas Celebration','Celebrating the birth of our Saviour',0,1,3],['Christmas Bible Verse','God is with us',4,2,0],['My Christmas Greeting','Merry Christmas!',2,0,2]];
+const TN=['Merry Christmas 2026','Jesus Christ Is Born','Christmas Blessings','Golden Christmas Wishes','Christmas Snowfall','Christmas Worship','Happy Christmas Family','Christian Christmas Celebration','Christmas Bible Verse','My Christmas Greeting'];
+const S={deco:'tree',mode:'photo',title:T[0][0],name:'',greet:T[0][1],verse:VS[0],frame:0,bg:0,snow:1,lights:1,glow:1,photo:null,video:null,zoom:1,px:.5,ts:0,te:10,vol:.8,mstart:0,mbuf:null,murl:null,mname:'',blob:null,ext:'webm'};
+
+function wrap(c,s,w){const out=[];let l='';for(const word of s.split(/\s+/)){const t=l?l+' '+word:word;if(c.measureText(t).width>w&&l){out.push(l);l=word}else l=t}if(l)out.push(l);return out}
+function tx(c,s,x,y,size,col,a,wt,it){c.save();c.globalAlpha=Math.max(0,Math.min(1,a));c.font=`${it?'italic ':''}${wt||700} ${size}px system-ui,"Noto Sans Devanagari",serif`;c.textAlign='center';c.fillStyle=col;c.shadowColor='#000a';c.shadowBlur=14;c.fillText(s,x,y);c.restore()}
+const ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
+function pt(p){const W=1080,H=1920,m=46,a=W-2*m,b=H-2*m,per=2*(a+b);let d=(p%1)*per;if(d<a)return[m+d,m];d-=a;if(d<b)return[W-m,m+d];d-=b;if(d<a)return[W-m-d,H-m];d-=a;return[m,H-m-d]}
+function tree(c,x,y,s,t,seed){c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#5a3416';c.fillRect(-14,-30,28,40);
+ [['#0e5a33',-250,150],['#12743f',-170,120],['#1a8e4d',-90,90]].forEach(([col,ty,w])=>{c.fillStyle=col;c.beginPath();c.moveTo(0,ty-110);c.lineTo(w,ty+60);c.lineTo(-w,ty+60);c.fill()});
+ for(let i=0;i<9;i++){const px=(rnd(seed+i)-.5)*200,py=-60-rnd(seed+i+30)*250,k=Math.abs(Math.sin(t*2+i*1.7));c.fillStyle=['#ff4d5e','#ffd34d','#6ad0ff','#fff'][i%4];c.globalAlpha=.4+.6*k;c.beginPath();c.arc(px*(1-(-py-60)/330),py,8,0,7);c.fill()}
+ c.globalAlpha=1;c.fillStyle='#ffd34d';c.shadowColor='#ffd34d';c.shadowBlur=30;c.beginPath();for(let i=0;i<10;i++){const r=i%2?14:34,an=i*Math.PI/5-Math.PI/2;c.lineTo(Math.cos(an)*r,-370+Math.sin(an)*r)}c.fill();c.restore()}
+function frameD(c,f,t){c.save();const W=1080,H=1920;
+ if(f===0){c.strokeStyle='#f6c453';c.lineWidth=14;c.strokeRect(30,30,W-60,H-60);c.lineWidth=4;c.strokeRect(62,62,W-124,H-124)}
+ else if(f===1){c.lineWidth=28;c.strokeStyle='#fff';c.strokeRect(40,40,W-80,H-80);c.setLineDash([40,40]);c.lineDashOffset=-t*30;c.strokeStyle='#d0213a';c.strokeRect(40,40,W-80,H-80)}
+ else if(f===2){c.lineWidth=22;c.strokeStyle='#1b7a43';c.strokeRect(40,40,W-80,H-80);for(let i=0;i<48;i++){const[x,y]=pt(i/48);c.fillStyle='#e0213a';c.beginPath();c.arc(x,y,11,0,7);c.fill()}}
+ else if(f===3){c.lineWidth=6;c.strokeStyle='#ffffff55';c.strokeRect(46,46,W-92,H-92);for(let i=0;i<60;i++){const[x,y]=pt(i/60),k=.5+.5*Math.sin(t*4+i);c.fillStyle=['#ff4d5e','#ffd34d','#58d68d','#6ad0ff'][i%4];c.shadowColor=c.fillStyle;c.shadowBlur=20*k;c.globalAlpha=.4+.6*k;c.beginPath();c.arc(x,y,14,0,7);c.fill()}}
+ else{c.strokeStyle='#f6c453';c.lineWidth=5;c.strokeRect(50,50,W-100,H-100);c.fillStyle='#f6c453';[[70,70],[W-70,70],[70,H-70],[W-70,H-70]].forEach(([x,y])=>{c.beginPath();for(let i=0;i<10;i++){const r=i%2?14:36,an=i*Math.PI/5-Math.PI/2;c.lineTo(x+Math.cos(an)*r,y+Math.sin(an)*r)}c.fill()})}
+ c.restore()}
+function cross(c,x,y,s,t){c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#f6c453';c.shadowColor='#f6c453';c.shadowBlur=30+10*Math.sin(t*2);c.fillRect(-16,-320,32,380);c.fillRect(-100,-230,200,30);c.restore()}
+function draw(c,k,t,st){const W=1080,H=1920;c.save();c.scale(k,k);
+ const B=BG[st.bg],g=c.createLinearGradient(W*.5+Math.sin(t/5)*W*.5,0,W*.5-Math.sin(t/5)*W*.5,H);B.forEach((x,i)=>g.addColorStop(i/(B.length-1),x));c.fillStyle=g;c.fillRect(0,0,W,H);
+ for(let i=0;i<55;i++){c.fillStyle=`rgba(255,240,180,${.3+.7*Math.abs(Math.sin(t*1.4+i))})`;c.beginPath();c.arc(rnd(i*3)*W,rnd(i*3+1)*H*.55,2+rnd(i*3+2)*3,0,7);c.fill()}
+ const v=st.video,vid=st.mode==='video';
+ if(vid&&v&&v.videoWidth){const sc=Math.max(W/v.videoWidth,H/v.videoHeight)*st.zoom,dw=v.videoWidth*sc,dh=v.videoHeight*sc;c.drawImage(v,(W-dw)*st.px,(H-dh)/2,dw,dh);const o=c.createLinearGradient(0,H*.55,0,H);o.addColorStop(0,'#0000');o.addColorStop(1,'#000b');c.fillStyle=o;c.fillRect(0,H*.5,W,H*.5);const o2=c.createLinearGradient(0,0,0,500);o2.addColorStop(0,'#0009');o2.addColorStop(1,'#0000');c.fillStyle=o2;c.fillRect(0,0,W,500)}
+ else if(vid){tx(c,'Upload a video to begin',W/2,H/2,48,'#fff',.8)}
+ const dc=st.deco||'tree';if(!vid){if(dc==='tree'){tree(c,130,H-40,.72,t,1);tree(c,W-130,H-40,.72,t,50)}else if(dc==='cross'){cross(c,130,H-60,.9,t);cross(c,W-130,H-60,.9,t)}}
+ if(st.glow){c.save();c.globalCompositeOperation='lighter';const gl=c.createRadialGradient(W/2,vid?H*.3:800,50,W/2,vid?H*.3:800,700);gl.addColorStop(0,`rgba(255,200,80,${.22+.12*Math.sin(t*2)})`);gl.addColorStop(1,'#0000');c.fillStyle=gl;c.fillRect(0,0,W,H);c.restore()}
+ const pr=vid?120:300,pcx=vid?170:W/2,pcy=vid?380:800,ps=ez(t/1.3);
+ if(st.photo||!vid){c.save();c.translate(pcx,pcy);c.scale(ps,ps);c.beginPath();c.arc(0,0,pr,0,7);c.save();c.clip();
+  if(st.photo){const im=st.photo,sc=Math.max(2*pr/im.width,2*pr/im.height);c.drawImage(im,-im.width*sc/2,-im.height*sc/2,im.width*sc,im.height*sc)}else{c.fillStyle='#ffffff22';c.fill();tx(c,'✝',0,60,200,'#f6c453',.9)}
+  c.restore();c.lineWidth=14;c.strokeStyle='#f6c453';c.shadowColor='#f6c453';c.shadowBlur=30+15*Math.sin(t*3);c.stroke();c.restore()}
+ const tY=vid?170:300;tx(c,st.title||'',W/2,tY+(1-ez(t/.9))*-80,vid?66:78,'#ffe08a',ez(t/.9),800);
+ const nY=vid?1420:1290;if(st.name)tx(c,st.name,W/2,nY+(1-ez((t-.6)/.8))*80,vid?112:120,'#fff',ez((t-.6)/.8),800);
+ tx(c,st.greet||'',W/2,nY+(vid?100:100),vid?56:60,'#ffd9a0',ez((t-1.2)/.8),600);
+ if(st.verse){c.save();c.font='italic 500 42px system-ui,"Noto Sans Devanagari",serif';const ls=wrap(c,st.verse,860);c.restore();ls.forEach((l,i)=>tx(c,l,W/2,(vid?1640:1480)+i*58,42,'#fff',ez((t-2)/.8),500,1))}
+ if(st.snow)for(let i=0;i<110;i++){const x=(rnd(i)*W+Math.sin(t*.8+i)*40+W)%W,y=(rnd(i+500)*H+t*(70+rnd(i+900)*140))%H;c.fillStyle=`rgba(255,255,255,${.5+rnd(i+700)*.5})`;c.beginPath();c.arc(x,y,3+rnd(i+300)*7,0,7);c.fill()}
+ if(st.lights){c.strokeStyle='#143a22';c.lineWidth=5;c.beginPath();c.moveTo(0,40);for(let i=0;i<=14;i++)c.lineTo(i*W/14,40+(i%2?60:10));c.stroke();for(let i=0;i<=14;i++){const x=i*W/14,y=40+(i%2?60:10)+16,kk=.5+.5*Math.sin(t*4+i*1.3);c.fillStyle=['#ff4d5e','#ffd34d','#58d68d','#6ad0ff'][i%4];c.save();c.shadowColor=c.fillStyle;c.shadowBlur=30*kk;c.globalAlpha=.45+.55*kk;c.beginPath();c.ellipse(x,y,14,20,0,0,7);c.fill();c.restore()}}
+ frameD(c,st.frame,t);c.restore()}
+
+// ---------- storage ----------
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('xmas',1);r.onupgradeneeded=()=>r.result.createObjectStore('c',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function dbp(m,fn){const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction('c',m);const q=fn(tx.objectStore('c'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)})}
+async function saveC(o){try{o.id=Date.now()+'-'+Math.random().toString(36).slice(2,6);o.ts=Date.now();await dbp('readwrite',s=>s.put(o));return true}catch(e){toast('Could not save to My Creations in this browser.');return false}}
+async function dl(blob,name){try{const D=window.claude&&await claude.use('downloads');if(D){await D.save({filename:name,data:await blob.arrayBuffer()});return}}catch(e){if(e&&e.code==='declined')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Download started')}
+async function share(blob,name,text){const f=new File([blob],name,{type:blob.type});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e&&e.name==='AbortError')return}
+ await dl(blob,name);toast('Sharing is not supported here. Saved the file: attach it in WhatsApp Status.')}
+
+// ---------- navigation ----------
+let view='home',raf;
+function go(v){view=v;$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);stopPrev();window.scrollTo(0,0);
+ if(v==='photo'||v==='video'){S.mode=v;$('#edTitle').textContent=v==='photo'?'Photo Status':'Video Status';$('#vidBox').hidden=v!=='video';$('#bPng').hidden=v!=='photo';$('#bPngSh').hidden=v!=='photo';$('#v-edit').hidden=false;$$('main>section').forEach(s=>s.hidden=s.id!=='v-edit');view='edit';sync();loop()}
+ if(v==='creations')list();if(v==='templates')tplThumbs();if(v==='cards')cardThumbs()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+
+// ---------- editor ----------
+const fill=(sel,arr)=>$(sel).innerHTML=arr.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join('');
+fill('#sF',FRN);fill('#sB',BGN);$('#sV').innerHTML='<option value="">No verse</option><option value="-1">Custom (type below)</option>'+VS.map((x,i)=>`<option value="${i}">${esc(x.split(' — ')[1])}</option>`).join('');
+function sync(){$('#iT').value=S.title;$('#iN').value=S.name;$('#iG').value=S.greet;$('#iV').value=S.verse;$('#sF').value=S.frame;$('#sB').value=S.bg;$('#cS').checked=!!S.snow;$('#cL').checked=!!S.lights;$('#cG').checked=!!S.glow;const i=VS.indexOf(S.verse);$('#sV').value=S.verse?(i>=0?i:-1):''}
+$('#iT').oninput=e=>S.title=e.target.value;$('#iN').oninput=e=>S.name=e.target.value;$('#iG').oninput=e=>S.greet=e.target.value;$('#iV').oninput=e=>S.verse=e.target.value;
+$('#sV').onchange=e=>{const v=e.target.value;S.verse=v===''?'':(v==='-1'?S.verse:VS[+v]);$('#iV').value=S.verse};
+$('#sF').onchange=e=>S.frame=+e.target.value;$('#sB').onchange=e=>S.bg=+e.target.value;
+$('#cS').onchange=e=>S.snow=+e.target.checked;$('#cL').onchange=e=>S.lights=+e.target.checked;$('#cG').onchange=e=>S.glow=+e.target.checked;
+$('#bUp').onclick=()=>$('#fUp').click();$('#bCam').onclick=()=>$('#fCam').click();
+function loadPhoto(f){if(!f)return;if(!/^image\/(jpeg|png|webp)/.test(f.type)&&!/\.(jpe?g|png|webp)$/i.test(f.name)){toast('Please choose a JPG, PNG or WEBP photo.');return}
+ const im=new Image();im.onload=()=>{S.photo=im;toast('Photo added')};im.onerror=()=>toast('That photo could not be opened.');im.src=URL.createObjectURL(f)}
+$('#fUp').onchange=e=>loadPhoto(e.target.files[0]);$('#fCam').onchange=e=>loadPhoto(e.target.files[0]);
+$('#bVid').onclick=()=>$('#fVid').click();
+$('#fVid').onchange=e=>{const f=e.target.files[0];if(!f)return;const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
+ v.onloadedmetadata=()=>{S.video=v;S.ts=0;S.te=Math.min(60,v.duration);['#ts','#te'].forEach(s=>{$(s).max=v.duration});$('#ts').value=0;$('#te').value=S.te;lab();v.play().catch(()=>{});toast('Video added')};
+ v.onerror=()=>toast('That video could not be opened on this device.');v.src=URL.createObjectURL(f)};
+function lab(){$('#tsL').textContent=(+S.ts).toFixed(1);$('#teL').textContent=(+S.te).toFixed(1)}
+$('#ts').oninput=e=>{S.ts=+e.target.value;if(S.te-S.ts<1)S.te=Math.min(S.video.duration,S.ts+1),$('#te').value=S.te;if(S.te-S.ts>60)S.te=S.ts+60,$('#te').value=S.te;lab()};
+$('#te').oninput=e=>{S.te=+e.target.value;if(S.te-S.ts<1)S.ts=Math.max(0,S.te-1),$('#ts').value=S.ts;if(S.te-S.ts>60)S.ts=S.te-60,$('#ts').value=S.ts;lab()};
+$('#zm').oninput=e=>S.zoom=+e.target.value;$('#px').oninput=e=>S.px=+e.target.value;
+// music
+const AC=()=>new (window.AudioContext||window.webkitAudioContext)();
+$('#bMus').onclick=()=>$('#fMus').click();
+$('#fMus').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const ac=AC();S.mbuf=await ac.decodeAudioData(await f.arrayBuffer());ac.close();S.murl=URL.createObjectURL(f);S.mname=f.name;S.mstart=0;$('#ms').max=Math.max(0,Math.floor(S.mbuf.duration-5));$('#ms').value=0;$('#msL').textContent=0;$('#musN').textContent='🎵 '+S.mname;$('#musBox').hidden=false;toast('Music added')}catch(err){toast('That audio file could not be read.')}};
+$('#mv').oninput=e=>{S.vol=+e.target.value;if(au)au.volume=S.vol};$('#ms').oninput=e=>{S.mstart=+e.target.value;$('#msL').textContent=S.mstart};
+$('#bRmM').onclick=()=>{S.mbuf=null;S.murl=null;stopPrev();$('#musBox').hidden=true;toast('Music removed')};
+let au=null,T0=performance.now(),lastT=0;
+function startPrev(){stopPrev();T0=performance.now();if(S.murl){au=new Audio(S.murl);au.volume=S.vol;au.currentTime=S.mstart;au.play().catch(()=>toast('Tap again to play music'))}if(S.video){S.video.currentTime=S.ts;S.video.play().catch(()=>{})}}
+function stopPrev(){if(au){au.pause();au=null}}
+$('#bPrevM').onclick=startPrev;
+const dur=()=>S.mode==='video'&&S.video?Math.max(1,S.te-S.ts):15;
+function loop(){cancelAnimationFrame(raf);const c=$('#pv').getContext('2d');(function f(){if(view!=='edit')return;let t=((performance.now()-T0)/1000)%dur();
+ if(t<lastT&&au){au.currentTime=S.mstart;au.play().catch(()=>{})}lastT=t;
+ const v=S.video;if(S.mode==='video'&&v){if(v.paused)v.play().catch(()=>{});if(v.currentTime>S.te||v.currentTime<S.ts-.2)v.currentTime=S.ts}
+ draw(c,.35,t,S);raf=requestAnimationFrame(f)})()}
+$('#bPng').onclick=()=>{const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;draw(cv.getContext('2d'),1,3,S);cv.toBlob(async b=>{await dl(b,'christmas-status.png');await saveC({type:'photo',name:S.name||'Christmas picture',blob:b});},'image/png')};
+
+// ---------- render ----------
+$('#bRender').onclick=async()=>{
+ if(S.mode==='photo'&&!S.photo&&!confirm('No photo added. Create the video without a photo?'))return;
+ if(S.mode==='video'&&!(S.video&&S.video.videoWidth)){toast('Upload a video first.');return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('This browser cannot create videos. Try Chrome, or Safari 14.5 or newer.');return}
+ stopPrev();view='render';const D=dur(),cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const c=cv.getContext('2d');
+ const mt=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+ const stream=cv.captureStream(30);let ac,src;
+ if(S.mbuf){ac=AC();const dest=ac.createMediaStreamDestination(),gn=ac.createGain();gn.gain.value=S.vol;src=ac.createBufferSource();src.buffer=S.mbuf;src.connect(gn);gn.connect(dest);stream.addTrack(dest.stream.getAudioTracks()[0])}
+ let rec;try{rec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:6e6})}catch(e){try{rec=new MediaRecorder(stream)}catch(e2){toast('Video recording is not supported here.');view='edit';loop();return}}
+ const ch=[];rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ $('#prog').style.display='flex';$('#pT').textContent='Rendering your video…';
+ if(S.mode==='video'){S.video.currentTime=S.ts;await new Promise(r=>{S.video.onseeked=r;setTimeout(r,1500)});S.video.onseeked=null;await S.video.play().catch(()=>{})}
+ const done=new Promise(r=>rec.onstop=r);rec.start(500);if(ac){await ac.resume();src.start(0,S.mstart)}
+ const t0=performance.now();
+ await new Promise(res=>{(function f(){const t=(performance.now()-t0)/1000;draw(c,1,t,S);$('#pB').style.width=Math.min(100,t/D*100)+'%';$('#pM').textContent=`${Math.min(D,t).toFixed(0)}s of ${D.toFixed(0)}s. Keep this screen open.`;if(t>=D)return res();requestAnimationFrame(f)})()});
+ rec.stop();if(src)try{src.stop()}catch(e){}await done;if(ac)ac.close();if(S.video)S.video.pause();
+ const type=(rec.mimeType||mt||'video/webm').split(';')[0];S.ext=type.includes('mp4')?'mp4':'webm';S.blob=new Blob(ch,{type});
+ $('#prog').style.display='none';if(!S.blob.size){toast('Rendering failed. Please try again.');view='edit';loop();return}
+ saveC({type:'video',name:S.name||S.title||'Christmas video',blob:S.blob,ext:S.ext});
+ $('#resV').src=URL.createObjectURL(S.blob);$$('main>section').forEach(s=>s.hidden=s.id!=='v-result');view='result';window.scrollTo(0,0);
+ if(S.ext==='webm')toast('This browser makes WebM videos. WhatsApp usually plays them, but MP4 works best on iPhone or newer Chrome.')};
+$('#rPlay').onclick=()=>{$('#resV').currentTime=0;$('#resV').play()};
+$('#rDl').onclick=()=>dl(S.blob,`christmas-status-${S.name||'video'}.${S.ext}`.replace(/\s+/g,'-'));
+$('#rWa').onclick=()=>share(S.blob,`christmas-status.${S.ext}`,'Merry Christmas! 🎄');$('#rSh').onclick=()=>share(S.blob,`christmas-status.${S.ext}`,'');
+$('#rNew').onclick=()=>{$('#resV').pause();go('video')};
+
+// ---------- templates ----------
+function applyT(i){const t=T[i];Object.assign(S,{title:t[0],greet:t[1],verse:VS[t[2]],bg:t[3],frame:t[4],snow:1,lights:1,glow:1,deco:'tree'});go('photo')}
+let tpd=false;function tplThumbs(){if(tpd)return;tpd=true;$('#tplGrid').innerHTML=T.map((t,i)=>`<button class="tpl" data-i="${i}"><canvas width="216" height="384"></canvas>${esc(TN[i])}</button>`).join('');
+ $$('#tplGrid .tpl').forEach(b=>{const i=+b.dataset.i,t=T[i];draw(b.querySelector('canvas').getContext('2d'),.2,3,{mode:'photo',title:t[0],name:'Your Name',greet:t[1],verse:VS[t[2]],bg:t[3],frame:t[4],snow:1,lights:1,glow:1,photo:null,video:null,zoom:1,px:.5});b.onclick=()=>applyT(i)})}
+
+// ---------- festival cards ----------
+const F=[
+['Advent Blessings','Waiting with hope and joy','Watch therefore: for ye know not what hour your Lord doth come. — Matthew 24:42',5,4,'tree',0],
+['Merry Christmas','Jesus Christ is born','For unto you is born this day in the city of David a Saviour, which is Christ the Lord. — Luke 2:11',0,0,'tree',1],
+['Happy New Year','God bless your new year','The Lord bless thee, and keep thee. — Numbers 6:24',2,0,'none',1],
+['Epiphany','They came to worship Him','We have seen his star in the east, and are come to worship him. — Matthew 2:2',2,4,'none',0],
+['Ash Wednesday','A season of prayer and return','Create in me a clean heart, O God; and renew a right spirit within me. — Psalm 51:10',7,4,'cross',0],
+['Palm Sunday','Hosanna in the highest','Hosanna to the Son of David: Blessed is he that cometh in the name of the Lord. — Matthew 21:9',1,2,'cross',0],
+['Maundy Thursday','Love one another','A new commandment I give unto you, That ye love one another. — John 13:34',7,0,'cross',0],
+['Good Friday','He gave His life for us','But he was wounded for our transgressions, he was bruised for our iniquities. — Isaiah 53:5',8,4,'cross',0],
+['Happy Easter','He is risen!','He is not here: for he is risen, as he said. — Matthew 28:6',6,0,'cross',0],
+['Ascension Day','He reigns forever','Lo, I am with you alway, even unto the end of the world. — Matthew 28:20',2,4,'none',0],
+['Pentecost','Filled with the Holy Spirit','And they were all filled with the Holy Ghost. — Acts 2:4',0,4,'none',0],
+['Harvest Thanksgiving','Thankful to God','O give thanks unto the Lord; for he is good. — Psalm 107:1',3,2,'none',0],
+['Reformation Day','Saved by grace','For by grace are ye saved through faith. — Ephesians 2:8',1,0,'cross',0],
+['Sunday Blessings','Have a blessed Sunday','The Lord is my shepherd; I shall not want. — Psalm 23:1',3,4,'cross',0],
+['My Own Card','','',0,0,'tree',0]];
+function fst(f){return{mode:'photo',title:f[0]==='My Own Card'?'':f[0],name:'',greet:f[1],verse:f[2],bg:f[3],frame:f[4],deco:f[5],snow:f[6],lights:f[6],glow:1,photo:null,video:null,zoom:1,px:.5}}
+let cdd=false;function cardThumbs(){if(cdd)return;cdd=true;$('#cardGrid').innerHTML=F.map((f,i)=>`<button class="tpl" data-i="${i}"><canvas width="216" height="384"></canvas>${esc(f[0])}</button>`).join('');
+ $$('#cardGrid .tpl').forEach(b=>{const f=F[+b.dataset.i],s=fst(f);s.name='Your Name';draw(b.querySelector('canvas').getContext('2d'),.2,3,s);b.onclick=()=>{Object.assign(S,fst(f),{photo:S.photo,video:S.video,name:S.name,zoom:S.zoom,px:S.px,ts:S.ts,te:S.te});go('photo');$('#edTitle').textContent=f[0]+' Card'}})}
+$('#bPngSh').onclick=()=>{const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;draw(cv.getContext('2d'),1,3,S);cv.toBlob(async b=>{await share(b,'christian-card.png','🙏');await saveC({type:'photo',name:S.title||'Card',blob:b})},'image/png')};
+
+// ---------- AI lyrics ----------
+fill('#mL',['Hindi','Punjabi','English','Bhojpuri','Urdu','Tamil','Telugu','Malayalam','Marathi','Bengali','Nepali','Spanish']);
+const CAT=['Christmas Worship Song','Jesus Christ Birth Song','Merry Christmas Celebration','Christian DJ Christmas Song','Christmas Praise and Worship','Jesus Christ Special Song','Christmas Gospel Song','Christmas Dance Song','Emotional Christmas Worship','Bible Verse Christmas Song'];
+const STY=['Indian Christmas Music','Bollywood-style devotional arrangement','DJ Christmas Beat','Punjabi Bhangra','Slow Worship','Fast Celebration','Acoustic Guitar','Piano Worship','Harmonium and Tabla','Dhol and Bansuri','Choir Worship'];
+const VOI=['Male Singer','Female Singer','Male and Female Duet','Choir','Instrumental Only'];
+const LN=['Hindi','Punjabi','English','Bhojpuri','Urdu','Tamil','Telugu','Malayalam','Marathi','Bengali','Nepali','Spanish'];
+fill('#mC',CAT);fill('#mS',STY);fill('#mVo',VOI);
+let busy=false;
+async function genLyr(){if(busy)return;const sample=window.claude&&await claude.use('sample').catch(()=>null);if(!sample){toast('AI lyrics are not available here. Open this page inside Claude.');return}
+ const lang=LN[$('#mL').value],own=$('#mOwn').value.trim();
+ const p=`You are a Christian songwriter. ${own?'Polish and complete these user-written lyrics, keeping their message':'Write completely original lyrics'} for a ${CAT[$('#mC').value]} in ${lang} (use the native script of the language, e.g. Devanagari for Hindi and Bhojpuri, Gurmukhi for Punjabi, Urdu script for Urdu). Style: ${STY[$('#mS').value]}. Sung by: ${VOI[$('#mVo').value]}. Title: ${$('#mT').value||'choose a fitting title'}. Topic: ${$('#mTopic').value||'the birth of Jesus Christ'}. Length: about ${$('#mD').value} seconds when sung. Focus on Jesus Christ, His birth, salvation, praise and worship, with respect for Christian faith. Do not copy any existing song or imitate any singer. Label sections (Verse, Chorus, Bridge). Output only the title and lyrics.${own?'\n\nUser lyrics:\n'+own:''}`;
+ busy=true;$('#bLyr').disabled=true;$('#bLyr').textContent='Writing…';
+ try{const r=await sample(p,{onText:({text})=>{$('#lyrOut').hidden=false;$('#lyr').value=text}});$('#lyr').value=r.text;$('#lyrOut').hidden=false}
+ catch(e){toast(e&&e.code==='not_granted'?'Permission was not given.':e&&e.code==='rate_limited'?'Too many requests. Please wait a moment.':'Could not write lyrics. Please try again.')}
+ busy=false;$('#bLyr').disabled=false;$('#bLyr').textContent='✨ Generate Lyrics'}
+$('#bLyr').onclick=genLyr;$('#bLyrAgain').onclick=genLyr;
+$('#bLyrCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#lyr').value);toast('Copied')}catch(e){$('#lyr').select();toast('Select and copy the text')}};
+$('#bLyrSave').onclick=async()=>{const t=$('#lyr').value.trim();if(!t){toast('Nothing to save yet');return}if(await saveC({type:'lyrics',name:$('#mT').value||'Song lyrics',text:t}))toast('Saved to My Creations')};
+
+// ---------- creations ----------
+async function list(){const box=$('#crList');box.innerHTML='<p>Loading…</p>';let items=[];try{items=await dbp('readonly',s=>s.getAll())}catch(e){box.innerHTML='<div class="note">My Creations is not available in this browser.</div>';return}
+ items.sort((a,b)=>b.ts-a.ts);if(!items.length){box.innerHTML='<div class="note">Nothing here yet. Create a video or save some lyrics and they will appear here.</div>';return}
+ box.innerHTML='';items.forEach(it=>{const d=document.createElement('div');d.className='card cr';const when=new Date(it.ts).toLocaleString();
+  const head=`<b>${it.type==='lyrics'?'🎵':it.type==='photo'?'🖼':'🎬'} ${esc(it.name)}</b><div style="font-size:12px;opacity:.7">${esc(when)}</div>`;
+  let body='';if(it.type==='video')body='<video controls playsinline></video>';else if(it.type==='photo')body='<video hidden></video><img style="width:min(100%,240px);border-radius:10px;display:block;margin:8px auto">';else body='<p></p>';
+  d.innerHTML=head+body+'<div class="row"><button class="btn s dl">⬇ Download</button><button class="btn s rm">🗑 Delete</button></div>';
+  if(it.type==='video')d.querySelector('video').src=URL.createObjectURL(it.blob);if(it.type==='photo')d.querySelector('img').src=URL.createObjectURL(it.blob);if(it.type==='lyrics')d.querySelector('p').textContent=it.text;
+  d.querySelector('.dl').onclick=()=>it.type==='lyrics'?dl(new Blob([it.text],{type:'text/plain'}),(it.name||'lyrics')+'.txt'):dl(it.blob,(it.name||'christmas').replace(/\s+/g,'-')+'.'+(it.type==='photo'?'png':it.ext||'webm'));
+  d.querySelector('.rm').onclick=async()=>{if(!confirm('Delete this creation?'))return;await dbp('readwrite',s=>s.delete(it.id));d.remove();toast('Deleted')};box.appendChild(d)})}
+
+// ---------- home snow ----------
+(function(){const cv=$('#snow'),c=cv.getContext('2d');function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener('resize',rs);
+ (function f(){const t=performance.now()/1000;c.clearRect(0,0,cv.width,cv.height);for(let i=0;i<70;i++){const x=(rnd(i)*cv.width+Math.sin(t+i)*20+cv.width)%cv.width,y=(rnd(i+90)*cv.height+t*(30+rnd(i+9)*60))%cv.height;c.fillStyle=`rgba(255,255,255,${.3+rnd(i+5)*.6})`;c.beginPath();c.arc(x,y,1.5+rnd(i+7)*3,0,7);c.fill()}requestAnimationFrame(f)})()})();
+</script></body></html>
